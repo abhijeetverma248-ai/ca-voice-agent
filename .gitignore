@@ -1,0 +1,9 @@
+# Don't upload big / private files
+voices/*.onnx
+*.wav
+__pycache__/
+.venv/
+.env
+input.wav
+reply.wav
+test.wav

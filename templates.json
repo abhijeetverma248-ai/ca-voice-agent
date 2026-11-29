@@ -1,0 +1,30 @@
+{
+    "GST_NOTICE": {
+        "plain_hindi": "GST me aapke GSTR-1 aur GSTR-3B me antar aaya hai. Iska matlab sales ke figures match nahi ho rahe.",
+        "plain_english": "There is a mismatch between your GSTR-1 and GSTR-3B sales figures.",
+        "docs_needed": [
+            "Notice PDF",
+            "GSTR-1 for that month",
+            "GSTR-3B for that month"
+        ],
+        "next_step": "Notice ki date note karein, CA sir ko bhejein."
+    },
+    "ITR_DEFECTIVE": {
+        "plain_hindi": "ITR me kuch jaankari adhuri ya galat hai, isliye defective bola gaya hai. Use sudhar kar dobara file karna hota hai.",
+        "plain_english": "Your ITR is marked defective because some information is missing or incorrect. It needs to be corrected and re-filed.",
+        "docs_needed": [
+            "ITR Acknowledgement",
+            "Form 16",
+            "Bank Statement"
+        ],
+        "next_step": "CA sir ko ITR acknowledgement bhejein."
+    },
+    "FILING_STATUS": {
+        "plain_hindi": "Aapki filing ki status check karke batata hoon. Agar koi document pending hai to main list bhej dunga.",
+        "plain_english": "I will check your filing status. If any document is pending, I will share the list.",
+        "docs_needed": [
+            "PAN last 4 digits"
+        ],
+        "next_step": "Pending documents WhatsApp par bhejein."
+    }
+}
