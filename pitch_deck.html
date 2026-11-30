@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CA Voice Agent — Investor &amp; Hackathon Pitch Deck</title>
+    <style>
+        :root {
+            --bg-dark: #0b1220;
+            --bg-card: #131d31;
+            --bg-card-soft: #1a2740;
+            --accent: #3b82f6;
+            --accent-bright: #60a5fa;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(148, 163, 184, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+            background: #060a14;
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Slide Stage */
+        .deck {
+            position: relative;
+            width: min(96vw, 1240px);
+            aspect-ratio: 16 / 9;
+            max-height: 88vh;
+            background: radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.16), transparent 42%),
+                        radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.10), transparent 40%),
+                        var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            padding: 46px 56px 56px;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            animation: fadeIn 220ms ease;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header & Typography */
+        .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent-bright);
+            margin-bottom: 10px;
+        }
+
+        .kicker .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+        }
+
+        h1 {
+            font-size: clamp(32px, 4.2vw, 52px);
+            line-height: 1.08;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: clamp(24px, 2.8vw, 36px);
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .lead {
+            font-size: clamp(15px, 1.5vw, 20px);
+            color: var(--muted);
+            line-height: 1.45;
+            max-width: 820px;
+        }
+
+        .highlight {
+            color: var(--accent-bright);
+        }
+
+        .emerald {
+            color: var(--emerald);
+        }
+
+        .amber {
+            color: var(--amber);
+        }
+
+        .rose {
+            color: var(--rose);
+        }
+
+        /* Grids & Cards */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 12px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 22px;
+        }
+
+        .card.accent {
+            border-color: rgba(59, 130, 246, 0.45);
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.12), rgba(19, 29, 49, 0.95));
+        }
+
+        .card.good {
+            border-color: rgba(16, 185, 129, 0.45);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.10), rgba(19, 29, 49, 0.95));
+        }
+
+        .card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .card p, .card li {
+            font-size: 14px;
+            line-height: 1.48;
+            color: #cbd5e1;
+        }
+
+        .card ul {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat {
+            font-size: clamp(26px, 3vw, 38px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.35;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .pill {
+            font-size: 13px;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.14);
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            color: #dbeafe;
+        }
+
+        .pill.green {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #d1fae5;
+        }
+
+        .pill.amber {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #fef3c7;
+        }
+
+        /* Architecture Pipeline */
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .pipe-step {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 14px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .pipe-num {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent-bright);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .pipe-title {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .pipe-tech {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--emerald);
+        }
+
+        .pipe-desc {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        /* Comparison Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-card-soft);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+        }
+
+        th.us, td.us {
+            background: rgba(16, 185, 129, 0.10);
+            color: #ecfdf5;
+            font-weight: 700;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Chat Demo Mock */
+        .demo-bubble {
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .demo-user {
+            background: rgba(59, 130, 246, 0.18);
+            border: 1px solid rgba(96, 165, 250, 0.35);
+        }
+
+        .demo-ai {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .demo-ticket {
+            background: #0f172a;
+            border: 1px dashed rgba(245, 158, 11, 0.5);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.5px;
+            color: #fde68a;
+        }
+
+        /* Footer & Controls */
+        .slide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--muted);
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--emerald));
+            transition: width 220ms ease;
+        }
+
+        .toolbar {
+            margin-top: 12px;
+            width: min(96vw, 1240px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .toolbar-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            border-color: var(--accent-bright);
+            background: var(--bg-card-soft);
+        }
+
+        /* Speaker Notes Drawer */
+        .notes-drawer {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(92vw, 960px);
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #e2e8f0;
+            display: none;
+            z-index: 20;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        .notes-drawer.visible {
+            display: block;
+        }
+
+        .notes-drawer strong {
+            color: var(--amber);
+        }
+
+        /* Print / Export to PDF (16:9 one slide per page) */
+        @media print {
+            @page {
+                size: 13.333in 7.5in;
+                margin: 0;
+            }
+            body {
+                background: var(--bg-dark);
+                display: block;
+                height: auto;
+                width: auto;
+                overflow: visible;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .deck {
+                width: 100%;
+                max-height: none;
+                aspect-ratio: auto;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                overflow: visible;
+            }
+            .slide {
+                position: relative;
+                display: flex !important;
+                width: 13.333in;
+                height: 7.5in;
+                page-break-after: always;
+                break-after: page;
+                background: radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.16), transparent 42%),
+                            radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.10), transparent 40%),
+                            var(--bg-dark);
+            }
+            .toolbar, .notes-drawer, .progress-bar {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="deck" id="deck">
+
+        <!-- SLIDE 1: COVER -->
+        <section class="slide active" data-notes="Open strong: Indian CA firms drown in repetitive Hindi/Hinglish panic calls during GST & ITR deadlines. We built a 100% open-source, zero-hallucination Voice AI receptionist that runs at ₹0 API cost.">
+            <div>
+                <div class="kicker"><span class="dot"></span> 100% Open-Source • ₹0 API Cost • Zero Tax-Law Hallucination</div>
+            </div>
+            <div class="content" style="gap: 22px;">
+                <h1>CA Voice Agent<br><span class="highlight">24×7 Vernacular Voice AI</span> for Indian CA &amp; CS Firms</h1>
+                <p class="lead">
+                    Answers panicked GST &amp; ITR client calls in natural <strong>Hindi &amp; Hinglish</strong>, explains tax notices safely from CA-approved templates, lists required documents, and creates structured tickets for the CA.
+                </p>
+                <div class="pill-row">
+                    <span class="pill green">₹0 Per-Minute Inference Cost</span>
+                    <span class="pill">Faster-Whisper + Qwen 2.5 + LangGraph + Piper</span>
+                    <span class="pill amber">Live Working Prototype • Piloting Free with CA Firms</span>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Investor &amp; Hackathon Deck</span>
+                <span>1 / 10</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: THE PROBLEM -->
+        <section class="slide" data-notes="Paint the peak-season chaos: 11th & 20th of every month for GSTR-1/3B and July for ITR. 70-80% of calls are repetitive, yet senior CAs get interrupted and cloud AI tools are too expensive and legally risky.">
+            <div>
+                <div class="kicker"><span class="dot"></span> The Problem</div>
+                <h2>Indian CA Firms Drown in Repetitive Compliance Calls</h2>
+                <p class="lead">During GST (11th &amp; 20th monthly) and ITR deadlines, client panic floods CA phone lines — while existing cloud Voice AI fails Indian compliance economics.</p>
+            </div>
+            <div class="content">
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="stat rose">70–80%</div>
+                        <h3>Repetitive Client Queries</h3>
+                        <p><em>"GST notice aaya hai"</em>, <em>"ITR defective ho gaya"</em>, <em>"Meri filing hui kya?"</em> — interrupting CAs from high-margin advisory &amp; audit work.</p>
+                    </div>
+                    <div class="card">
+                        <div class="stat amber">₹25K–₹80K</div>
+                        <h3>Monthly Cloud AI / Staff Toll</h3>
+                        <p>Vapi/Retell + OpenAI cost $0.15–$0.25/min. Junior receptionists cost ₹20K+/mo, quit during peak season, and can't answer 10 calls at once.</p>
+                    </div>
+                    <div class="card">
+                        <div class="stat rose">Zero Margin</div>
+                        <h3>For Tax Hallucinations</h3>
+                        <p>Generic LLMs invent tax sections and leak sensitive PAN/GST data to foreign clouds — unacceptable under ICAI &amp; Indian data privacy norms.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Problem</span>
+                <span>2 / 10</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: THE SOLUTION -->
+        <section class="slide" data-notes="Highlight the core product insight: LLM is ONLY used for intent classification, never for inventing tax advice. Every spoken Hindi reply comes from CA-vetted Devanagari templates.">
+            <div>
+                <div class="kicker"><span class="dot"></span> The Solution</div>
+                <h2>Guardrailed Hindi/Hinglish Voice AI — Built for Tax Compliance</h2>
+                <p class="lead">Natural vernacular conversation with deterministic legal safety and automatic ticket + document workflows.</p>
+            </div>
+            <div class="content">
+                <div class="grid-2">
+                    <div class="card good">
+                        <h3>1. Understands Real Indian Speech</h3>
+                        <p>Local <strong>Faster-Whisper</strong> tuned with a CA-domain Hindi/Hinglish prompt accurately captures <em>"GSTR-1/3B mismatch"</em>, <em>"ITR defective"</em>, and <em>"CA sir se baat karni hai"</em> — even on noisy mics.</p>
+                    </div>
+                    <div class="card accent">
+                        <h3>2. 0% Tax-Law Hallucination Architecture</h3>
+                        <p><strong>Qwen 2.5 7B + LangGraph</strong> strictly classifies intent. Responses are rendered exclusively from <strong>CA-approved Devanagari templates</strong> — the LLM can never invent tax law.</p>
+                    </div>
+                    <div class="card">
+                        <h3>3. Speaks Natural Hindi + Lists Exact Docs</h3>
+                        <p><strong>Piper Hindi TTS</strong> responds calmly in native Hindi, telling clients exactly what happened and which documents (Notice PDF, Form 16, GSTR-1/3B) to send.</p>
+                    </div>
+                    <div class="card">
+                        <h3>4. Instant Structured Ticket &amp; Human Handoff</h3>
+                        <p>Logs intent, client query, and pending docs automatically — and escalates <code>HUMAN_REQUEST</code> calls directly to the CA with full context.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Solution</span>
+                <span>3 / 10</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: LIVE PRODUCT DEMO -->
+        <section class="slide" data-notes="For hackathon judges: walk through this exact flow or switch tabs to localhost:8005 for a 45-second live demo! Emphasize that this is already running locally right now.">
+            <div>
+                <div class="kicker"><span class="dot"></span> Working Product Today</div>
+                <h2>Live End-to-End Call Flow (Web UI + Local Voice CLI)</h2>
+                <p class="lead">Built and running locally on FastAPI + browser mic capture with real-time Hindi voice replies — zero external API keys.</p>
+            </div>
+            <div class="content">
+                <div class="grid-2">
+                    <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+                        <h3>Client Call Experience (4 Core Flows Live)</h3>
+                        <div class="demo-bubble demo-user">
+                            <strong>Caller (Hindi/Hinglish):</strong><br>
+                            "मुझे जीएसटी नोटिस आया है, क्या करना होगा?"
+                        </div>
+                        <div class="demo-bubble demo-ai">
+                            <strong>CA Voice Agent (Piper Hindi Audio):</strong><br>
+                            "जीएसटी में आपके जीएसटीआर-1 और जीएसटीआर-3बी में अंतर आया है... आपको ये दस्तावेज़ चाहिए: नोटिस की पीडीएफ, जीएसटीआर-1, जीएसटीआर-3बी। कृपया नोटिस की तारीख नोट करें और सीए सर को भेज दें।"
+                        </div>
+                    </div>
+                    <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+                        <h3>Automated CA Back-Office Output</h3>
+                        <div class="demo-bubble demo-ticket">
+                            --- TICKET CREATED ---<br>
+                            Intent: GST_NOTICE<br>
+                            User: मुझे जीएसटी नोटिस आया है<br>
+                            Docs Needed:<br>
+                            &nbsp;&nbsp;• नोटिस की पीडीएफ<br>
+                            &nbsp;&nbsp;• उस महीने का जीएसटीआर-1<br>
+                            &nbsp;&nbsp;• उस महीने का जीएसटीआर-3बी<br>
+                            Status: Ready for CA review
+                        </div>
+                        <div class="pill-row">
+                            <span class="pill">GST_NOTICE</span>
+                            <span class="pill">ITR_DEFECTIVE</span>
+                            <span class="pill">FILING_STATUS</span>
+                            <span class="pill green">HUMAN_REQUEST</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Live Demo</span>
+                <span>4 / 10</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: ARCHITECTURE & SECRET SAUCE -->
+        <section class="slide" data-notes="Judges love technical clarity. Point out three engineering wins: (1) 100% open-source zero-cost stack, (2) deterministic template guardrail eliminating hallucinations, (3) 100% private local/on-prem execution.">
+            <div>
+                <div class="kicker"><span class="dot"></span> Architecture &amp; Technical Moat</div>
+                <h2>100% Open-Source Pipeline — Zero Per-Minute API Tolls</h2>
+                <p class="lead">Runs locally on a single machine or private Indian VPC — keeping sensitive client PAN, GST, and income records 100% private.</p>
+            </div>
+            <div class="content">
+                <div class="pipeline">
+                    <div class="pipe-step">
+                        <span class="pipe-num">Step 1 • Audio</span>
+                        <span class="pipe-title">Voice Capture</span>
+                        <span class="pipe-tech">Web Audio / 16 kHz WAV</span>
+                        <span class="pipe-desc">Auto noise-floor calibration, VAD silence detection &amp; quiet-mic gain normalization.</span>
+                    </div>
+                    <div class="pipe-step">
+                        <span class="pipe-num">Step 2 • Ears</span>
+                        <span class="pipe-title">Hindi/Hinglish STT</span>
+                        <span class="pipe-tech">Faster-Whisper (int8)</span>
+                        <span class="pipe-desc">Local CPU transcription biased with CA terminology prompt + Silero VAD.</span>
+                    </div>
+                    <div class="pipe-step">
+                        <span class="pipe-num">Step 3 • Brain</span>
+                        <span class="pipe-title">Intent Router</span>
+                        <span class="pipe-tech">LangGraph + Qwen 2.5 7B</span>
+                        <span class="pipe-desc">Ollama local LLM classifies intent with deterministic keyword fallback &amp; UNCLEAR guard.</span>
+                    </div>
+                    <div class="pipe-step">
+                        <span class="pipe-num">Step 4 • Safety</span>
+                        <span class="pipe-title">Template Guardrail</span>
+                        <span class="pipe-tech">CA-Approved JSON</span>
+                        <span class="pipe-desc">Zero hallucination: maps intent to vetted Hindi explanation + required docs list.</span>
+                    </div>
+                    <div class="pipe-step">
+                        <span class="pipe-num">Step 5 • Mouth</span>
+                        <span class="pipe-title">Hindi TTS + Ticket</span>
+                        <span class="pipe-tech">Piper TTS + FastAPI</span>
+                        <span class="pipe-desc">Sub-second Devanagari speech synthesis + structured ticket creation for CA staff.</span>
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3>🔒 Data Sovereignty</h3>
+                        <p>Zero client audio or tax details sent to US cloud LLM/voice APIs.</p>
+                    </div>
+                    <div class="card">
+                        <h3>🛡️ Deterministic Compliance</h3>
+                        <p>LLM classifies; verified CA templates speak. Auditable &amp; ICAI-safe.</p>
+                    </div>
+                    <div class="card">
+                        <h3>⚡ Resilient Fallbacks</h3>
+                        <p>Keyword fallback if LLM stalls; graceful <code>UNCLEAR</code> re-prompt on noisy calls.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Architecture</span>
+                <span>5 / 10</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: MARKET OPPORTUNITY -->
+        <section class="slide" data-notes="Bottom-up India market sizing — credible and concrete. India's compliance workload is recurring every single month (GST) and year (ITR/ROC), making CA software extremely sticky.">
+            <div>
+                <div class="kicker"><span class="dot"></span> Market Opportunity</div>
+                <h2>Massive, Recurring Indian Compliance Market</h2>
+                <p class="lead">Mandatory monthly GST &amp; annual ITR/ROC filings make CA firm communications a non-discretionary, year-round bottleneck.</p>
+            </div>
+            <div class="content">
+                <div class="grid-4">
+                    <div class="card accent">
+                        <div class="stat highlight">4L+</div>
+                        <div class="stat-label">Chartered Accountants across <strong>90,000+ CA/CS firms</strong> in India</div>
+                    </div>
+                    <div class="card">
+                        <div class="stat">1.4 Cr+</div>
+                        <div class="stat-label">Active GST taxpayers filing monthly/quarterly returns</div>
+                    </div>
+                    <div class="card">
+                        <div class="stat">8 Cr+</div>
+                        <div class="stat-label">Annual Income Tax Return (ITR) filers &amp; rising 10%+ YoY</div>
+                    </div>
+                    <div class="card good">
+                        <div class="stat emerald">₹540 Cr+</div>
+                        <div class="stat-label">India CA/CS firm Voice AI TAM at ₹4,999/mo per firm</div>
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3>TAM — ₹540 Cr / yr</h3>
+                        <p>90,000+ CA/CS firms in India (plus 5L+ GST practitioners &amp; tax consultants as expansion market).</p>
+                    </div>
+                    <div class="card">
+                        <h3>SAM — ₹150 Cr / yr</h3>
+                        <p>25,000 digitized SMB CA practices managing 100–1,000+ recurring MSME &amp; salaried clients.</p>
+                    </div>
+                    <div class="card good">
+                        <h3>SOM (24 Mo) — ₹6 Cr ARR</h3>
+                        <p>1,000 paying firms at ₹4,999/mo avg. ACV via CA association referrals &amp; free peak-season pilots.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Market Size</span>
+                <span>6 / 10</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: COMPETITIVE LANDSCAPE -->
+        <section class="slide" data-notes="Show why horizontal US voice AI wrappers can't win Indian SMB CA firms: unit economics, tax liability, and Hindi/Hinglish accuracy.">
+            <div>
+                <div class="kicker"><span class="dot"></span> Why We Win</div>
+                <h2>Purpose-Built for Indian CA Economics &amp; Compliance</h2>
+                <p class="lead">Horizontal US voice wrappers are priced for US enterprises; human receptionists don't scale during filing week.</p>
+            </div>
+            <div class="content">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dimension</th>
+                            <th class="us">CA Voice Agent (Us)</th>
+                            <th>Cloud Voice AI (Vapi / Retell + OpenAI)</th>
+                            <th>Junior Human Receptionist</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Inference / Operating Cost</strong></td>
+                            <td class="us">₹0/min API cost (Open-Source)</td>
+                            <td>₹12–₹20/min (High recurring bill)</td>
+                            <td>₹20,000–₹35,000/month per seat</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tax-Law Hallucination Risk</strong></td>
+                            <td class="us">0% (Deterministic CA Templates)</td>
+                            <td>High (Unconstrained LLM speech)</td>
+                            <td>Medium (Training &amp; attrition risk)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hindi / Hinglish CA Terms</strong></td>
+                            <td class="us">Domain-prompted Hindi &amp; Hinglish</td>
+                            <td>Struggles with Indian accents/acronyms</td>
+                            <td>Native, but inconsistent notes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client Data Privacy</strong></td>
+                            <td class="us">100% Local / Indian VPC</td>
+                            <td>Sent to third-party US APIs</td>
+                            <td>Manual WhatsApp/Excel leaks</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Peak-Season Concurrency</strong></td>
+                            <td class="us">24×7 Unlimited Parallel Calls</td>
+                            <td>Scalable, but bill spikes 10×</td>
+                            <td>1 call at a time; misses 40%+ calls</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Competitive Advantage</span>
+                <span>7 / 10</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: BUSINESS MODEL & UNIT ECONOMICS -->
+        <section class="slide" data-notes="Open-source core gives us ~90%+ software gross margins even at affordable Indian SMB pricing (₹2,999–₹4,999/mo). Easy ROI pitch to any CA partner: 1/5th the cost of a receptionist.">
+            <div>
+                <div class="kicker"><span class="dot"></span> Business Model &amp; Economics</div>
+                <h2>High-Margin B2B SaaS Priced for Instant CA ROI</h2>
+                <p class="lead">Because our open-source AI stack eliminates per-minute LLM/TTS fees, we achieve <strong>~90% gross margin</strong> at Indian SMB pricing.</p>
+            </div>
+            <div class="content">
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="kicker" style="margin-bottom:4px;">Starter</div>
+                        <div class="stat">₹2,999<span style="font-size:16px;color:var(--muted);">/mo</span></div>
+                        <ul>
+                            <li>Solo CA / small tax practice</li>
+                            <li>GST, ITR &amp; Filing Status flows</li>
+                            <li>Hindi + Hinglish voice agent</li>
+                            <li>WhatsApp doc checklist &amp; tickets</li>
+                        </ul>
+                    </div>
+                    <div class="card accent">
+                        <div class="kicker" style="margin-bottom:4px;">Growth • Most Popular</div>
+                        <div class="stat highlight">₹4,999<span style="font-size:16px;color:var(--muted);">/mo</span></div>
+                        <ul>
+                            <li>Unlimited concurrent inbound calls</li>
+                            <li>Indian telephony (Exotel / SIP)</li>
+                            <li>Client CRM + Supabase ticket dashboard</li>
+                            <li>Custom firm-approved templates</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="kicker" style="margin-bottom:4px;">Enterprise / Multi-Branch</div>
+                        <div class="stat">₹14,999<span style="font-size:16px;color:var(--muted);">/mo</span></div>
+                        <ul>
+                            <li>On-prem / private VPC deployment</li>
+                            <li>Regional languages (Gujarati, Marathi, Tamil)</li>
+                            <li>Tally / Zoho Books / GST status lookup</li>
+                            <li>Dedicated onboarding &amp; SLA</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card good" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div><strong>Firm ROI:</strong> Replaces 15–20 hrs/week of repetitive phone triage at <strong>1/5th the cost</strong> of a receptionist.</div>
+                    <div><strong>Target Gross Margin:</strong> <span class="emerald"><strong>~90%</strong></span> (self-hosted open-source inference)</div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Business Model</span>
+                <span>8 / 10</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: TRACTION & ROADMAP -->
+        <section class="slide" data-notes="Highlight speed of execution: built a full working Hindi voice AI MVP in Week 1 with ₹0 spend. Clear 90-day path from free CA firm pilots to paid telephony SaaS.">
+            <div>
+                <div class="kicker"><span class="dot"></span> Execution &amp; Roadmap</div>
+                <h2>Shipped Working MVP in Week 1 — Clear Path to Paid Pilots</h2>
+                <p class="lead">Fast, capital-efficient execution: core voice pipeline is live today; next focus is real phone lines and CA firm pilots.</p>
+            </div>
+            <div class="content">
+                <div class="grid-4">
+                    <div class="card good">
+                        <div class="kicker" style="color:var(--emerald);">Week 1 • DONE ✅</div>
+                        <h3>Open-Source MVP</h3>
+                        <ul>
+                            <li>Faster-Whisper + Qwen 2.5 + LangGraph + Piper TTS</li>
+                            <li>Web UI + FastAPI + CLI voice</li>
+                            <li>4 core CA flows + ticket logs</li>
+                            <li>Live demo &amp; public GitHub repo</li>
+                        </ul>
+                    </div>
+                    <div class="card accent">
+                        <div class="kicker">Days 1–30 • NOW</div>
+                        <h3>Free CA Pilots</h3>
+                        <ul>
+                            <li>Onboard 5–10 pilot CA firms</li>
+                            <li>Supabase client &amp; ticket DB</li>
+                            <li>Auto WhatsApp document collection</li>
+                            <li>Measure call deflection rate</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="kicker">Days 31–90</div>
+                        <h3>Telephony &amp; Revenue</h3>
+                        <ul>
+                            <li>Exotel / SIP phone bridge</li>
+                            <li>ROC, TDS &amp; Advance Tax flows</li>
+                            <li>Gujarati &amp; Marathi voice models</li>
+                            <li>Convert pilots to ₹2,999–₹4,999/mo</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="kicker">Month 4–6</div>
+                        <h3>Deep Workflow Lock-In</h3>
+                        <ul>
+                            <li>Tally / Zoho Books / GSTN sync</li>
+                            <li>Automated outbound filing reminders</li>
+                            <li>Scale via ICAI chapter referrals</li>
+                            <li>Target: 100+ paying CA firms</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Traction &amp; Roadmap</span>
+                <span>9 / 10</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 10: THE ASK & CONTACT -->
+        <section class="slide" data-notes="Tailor the closing to your room: in a hackathon, emphasize the free pilot + live demo + judge feedback; with investors, highlight the pre-seed ask and warm CA firm introductions.">
+            <div>
+                <div class="kicker"><span class="dot"></span> The Ask</div>
+                <h2>Help Us Bring Zero-Cost Voice AI to Every Indian CA Firm</h2>
+                <p class="lead">We are actively piloting for free with early-adopter CA/CS firms and raising seed/grant support to launch telephony at scale.</p>
+            </div>
+            <div class="content">
+                <div class="grid-2">
+                    <div class="card accent">
+                        <h3>🚀 For Investors &amp; Hackathon Partners</h3>
+                        <ul>
+                            <li><strong>Pre-Seed / Grant Target:</strong> ₹25L–₹50L (12-month runway)</li>
+                            <li><strong>Use of Funds:</strong> 50% Telephony + WhatsApp + Hindi/Regional voice tuning • 30% Pilot onboarding &amp; GTM • 20% GPU/infra</li>
+                            <li><strong>Milestone:</strong> 50+ active CA firms &amp; ₹2.5L+ MRR in 6 months</li>
+                        </ul>
+                    </div>
+                    <div class="card good">
+                        <h3>🤝 Immediate Pilot Offer (Free)</h3>
+                        <ul>
+                            <li>Running or know a <strong>CA / CS firm</strong>?</li>
+                            <li>We are onboarding <strong>10 pilot firms free</strong> for the upcoming GST/ITR cycle.</li>
+                            <li><strong>GitHub:</strong> github.com/abhijeetverma248-ai/ca-voice-agent</li>
+                            <li><strong>Contact:</strong> Abhijeet Verma • DM / Email for a 5-min live demo</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card" style="text-align:center; padding:16px;">
+                    <span style="font-size:18px; font-weight:700;">Thank You — Ready for Live Hindi Voice Demo &amp; Q&amp;A 🎤</span>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>CA Voice Agent • Ask &amp; Contact</span>
+                <span>10 / 10</span>
+            </div>
+        </section>
+
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="toolbar">
+        <div>Use <strong>← / →</strong> or <strong>Space</strong> to navigate • <strong>N</strong> for speaker notes • <strong>F</strong> fullscreen • <strong>Ctrl+P</strong> to export PDF</div>
+        <div class="toolbar-btns">
+            <button class="btn" onclick="prevSlide()">← Prev</button>
+            <button class="btn" onclick="toggleNotes()">Notes (N)</button>
+            <button class="btn" onclick="window.print()">Export PDF</button>
+            <button class="btn" onclick="nextSlide()">Next →</button>
+        </div>
+    </div>
+
+    <div class="notes-drawer" id="notesDrawer">
+        <strong>Speaker Note:</strong> <span id="notesText"></span>
+    </div>
+
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const progressBar = document.getElementById('progressBar');
+        const notesDrawer = document.getElementById('notesDrawer');
+        const notesText = document.getElementById('notesText');
+        let current = 0;
+
+        function showSlide(idx) {
+            current = Math.max(0, Math.min(slides.length - 1, idx));
+            slides.forEach((s, i) => s.classList.toggle('active', i === current));
+            progressBar.style.width = (((current + 1) / slides.length) * 100) + '%';
+            notesText.textContent = slides[current].dataset.notes || '';
+        }
+
+        function nextSlide() { showSlide(current + 1); }
+        function prevSlide() { showSlide(current - 1); }
+        function toggleNotes() { notesDrawer.classList.toggle('visible'); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key.toLowerCase() === 'n') {
+                toggleNotes();
+            } else if (e.key.toLowerCase() === 'f') {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+        });
+
+        showSlide(0);
+    </script>
+</body>
+
+</html>

@@ -8,22 +8,40 @@
     <style>
         body {
             font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            max-width: 680px;
-            margin: 40px auto;
-            padding: 0 16px;
+            max-width: 700px;
+            margin: 36px auto;
+            padding: 0 16px 32px;
             line-height: 1.6;
             color: #1f2937;
             background: #f9fafb;
         }
 
+        .header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
         h2 {
-            margin-bottom: 6px;
+            margin: 0;
+        }
+
+        .mode-pill {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
         }
 
         .subtitle {
             color: #6b7280;
             font-size: 14px;
-            margin-top: 0;
+            margin: 6px 0 0;
         }
 
         .controls {
@@ -87,11 +105,33 @@
         .text-row {
             display: flex;
             gap: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .text-row input[type="text"] {
             flex: 1;
+        }
+
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 8px 0 12px;
+        }
+
+        .chip {
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            cursor: pointer;
+        }
+
+        .chip:hover {
+            background: #dbeafe;
         }
 
         .box {
@@ -149,16 +189,19 @@
 </head>
 
 <body>
-    <h2>CA Firm Voice Agent</h2>
-    <p class="subtitle">Speak in Hindi or Hinglish — powered by local Whisper Hindi STT and Piper Hindi voice.</p>
+    <div class="header-row">
+        <h2>CA Firm Voice Agent</h2>
+        <span id="modePill" class="mode-pill">Connecting...</span>
+    </div>
+    <p class="subtitle">Speak in Hindi or Hinglish (or tap a sample query below) — zero tax-law hallucination, native Hindi voice reply.</p>
 
     <div id="errorBox" class="box error"></div>
 
     <div class="controls">
         <button id="micBtn" onclick="toggleListening()">🎤 Boliye</button>
         <select id="langSelect" aria-label="Language">
-            <option value="hi" selected>Hindi / Hinglish (hi)</option>
-            <option value="en">English India (en)</option>
+            <option value="hi" selected>Hindi / Hinglish (hi-IN)</option>
+            <option value="en">English India (en-IN)</option>
         </select>
     </div>
 
@@ -167,11 +210,18 @@
     </div>
 
     <div class="text-row">
-        <input id="textInput" type="text" placeholder="Transcribed text appears here (or type a message)..." />
+        <input id="textInput" type="text" placeholder="Transcribed text appears here (or type in Hindi / Hinglish / English)..." />
         <button id="sendBtn" class="secondary" onclick="sendTypedMessage()">Send</button>
     </div>
 
-    <p id="status" class="status">Ready. Click <strong>🎤 Boliye</strong> and speak.</p>
+    <div class="quick-chips" aria-label="Quick sample queries">
+        <button class="chip" type="button" onclick="askAgent('मुझे जीएसटी नोटिस आया है')">GST Notice</button>
+        <button class="chip" type="button" onclick="askAgent('मेरा आईटीआर डिफेक्टिव हो गया है')">ITR Defective</button>
+        <button class="chip" type="button" onclick="askAgent('मेरी फाइलिंग का स्टेटस बताइए')">Filing Status</button>
+        <button class="chip" type="button" onclick="askAgent('मुझे सीए सर से बात करनी है')">Talk to CA Sir</button>
+    </div>
+
+    <p id="status" class="status">Ready. Click <strong>🎤 Boliye</strong> and speak, or tap a sample query above.</p>
 
     <div id="you" class="box"><strong>You (Transcribed):</strong> —</div>
 
@@ -186,6 +236,7 @@
     </div>
 
     <script>
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         const micBtn = document.getElementById('micBtn');
         const sendBtn = document.getElementById('sendBtn');
         const textInput = document.getElementById('textInput');
@@ -199,11 +250,16 @@
         const langSelect = document.getElementById('langSelect');
         const meterWrap = document.getElementById('meterWrap');
         const meterFill = document.getElementById('meterFill');
+        const modePill = document.getElementById('modePill');
 
         const supportsMic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+        let useWhisperBackend = false;
 
-        let isRecording = false;
+        // Shared busy state
         let isBusy = false;
+
+        // --- Local Whisper WAV recorder state ---
+        let isRecording = false;
         let mediaStream = null;
         let audioCtx = null;
         let sourceNode = null;
@@ -219,9 +275,24 @@
         let noiseFloor = 0.008;
         let uiTimer = null;
 
-        const SILENCE_AUTO_STOP_MS = 2800;   // Auto-send after 2.8s of silence once speech finishes
-        const MAX_RECORD_MS = 60000;         // Up to 60s continuous speech
-        const CALIBRATION_MS = 350;          // Measure ambient noise floor for first 350ms
+        const SILENCE_AUTO_STOP_MS = 2800;
+        const MAX_RECORD_MS = 60000;
+        const CALIBRATION_MS = 350;
+
+        // --- Browser SpeechRecognition state (used when hosted on Vercel) ---
+        let recognition = null;
+        let isBrowserListening = false;
+        let wantBrowserListening = false;
+        let hasSentBrowserTurn = false;
+        let fatalSpeechError = false;
+        let accFinal = '';
+        let sessFinal = '';
+        let sessInterim = '';
+        let lastHeard = '';
+        let silenceTimer = null;
+        let initialWaitTimer = null;
+        let restartTimer = null;
+        let stopFallbackTimer = null;
 
         function escapeHtml(str) {
             return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -241,15 +312,51 @@
             if (e.key === 'Enter') sendTypedMessage();
         });
 
-        if (window.location.protocol === 'file:' || !window.isSecureContext) {
-            showError(
-                'Open this page via the local server instead of <code>file://</code>: ' +
-                'run <code>python server.py</code> and open ' +
-                '<a href="http://localhost:8005">http://localhost:8005</a>.'
-            );
-        } else if (!supportsMic) {
-            micBtn.disabled = true;
-            showError('Microphone recording is not supported in this browser. Open in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>, or type below.');
+        async function detectCapabilities() {
+            if (window.location.protocol === 'file:' || !window.isSecureContext) {
+                showError('Open this page via <code>http://localhost:8005</code> or your HTTPS Vercel URL so microphone access works.');
+                modePill.textContent = 'Offline file';
+                return;
+            }
+            try {
+                const res = await fetch('/api/health');
+                if (res.ok) {
+                    const info = await res.json();
+                    useWhisperBackend = !!info.whisper_ready;
+                    modePill.textContent = useWhisperBackend
+                        ? 'Local Whisper + Piper Hindi'
+                        : 'Live Cloud • Piper Hindi Voice';
+                } else {
+                    modePill.textContent = 'Browser Voice Mode';
+                }
+            } catch (e) {
+                modePill.textContent = 'Browser Voice Mode';
+            }
+
+            if (!useWhisperBackend && !SpeechRecognition) {
+                micBtn.disabled = true;
+                statusEl.textContent = 'Voice input requires Chrome/Edge on cloud demo — tap any sample query or type below.';
+            } else if (useWhisperBackend && !supportsMic) {
+                micBtn.disabled = true;
+            }
+        }
+        detectCapabilities();
+
+        function speakBrowserFallback(text) {
+            if (!('speechSynthesis' in window) || !text) return false;
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'hi-IN';
+                u.rate = 0.98;
+                u.onend = () => {
+                    statusEl.textContent = 'Done. Click 🎤 Boliye or tap a sample query.';
+                };
+                window.speechSynthesis.speak(u);
+                return true;
+            } catch (e) {
+                return false;
+            }
         }
 
         async function renderAgentResponse(data) {
@@ -284,7 +391,7 @@
             if (data.audio_base64) {
                 replyAudio.src = 'data:audio/wav;base64,' + data.audio_base64;
                 replyAudio.style.display = 'block';
-                statusEl.textContent = '🔊 Speaking AI reply...';
+                statusEl.textContent = '🔊 Speaking Hindi reply (Piper TTS)...';
                 try {
                     await replyAudio.play();
                 } catch (playErr) {
@@ -293,17 +400,23 @@
                 replyAudio.onended = () => {
                     statusEl.textContent = 'Done. Click 🎤 Boliye to ask another question.';
                 };
+            } else if (data.response && data.intent !== 'NO_SPEECH' && speakBrowserFallback(data.response)) {
+                replyAudio.style.display = 'none';
+                statusEl.textContent = '🔊 Speaking Hindi reply...';
             } else {
                 replyAudio.style.display = 'none';
                 statusEl.textContent = data.intent === 'NO_SPEECH'
                     ? 'No clear speech heard. Click 🎤 Boliye and speak closer to the mic.'
-                    : 'Reply ready (audio unavailable).';
+                    : 'Reply ready.';
             }
         }
 
         async function askAgent(message) {
             const clean = message.trim();
             if (!clean || isBusy) return;
+
+            if (isRecording) stopWhisperRecording(true);
+            if (isBrowserListening || wantBrowserListening) abortBrowserRecognition();
 
             isBusy = true;
             micBtn.disabled = true;
@@ -329,15 +442,16 @@
                 const data = await res.json();
                 await renderAgentResponse(data);
             } catch (err) {
-                showError('Could not reach AI backend: ' + escapeHtml(err.message) + '. Make sure <code>python server.py</code> is running.');
+                showError('Could not reach AI backend: ' + escapeHtml(err.message));
                 statusEl.textContent = 'Error getting AI reply.';
             } finally {
                 isBusy = false;
-                if (supportsMic) micBtn.disabled = false;
+                if (useWhisperBackend ? supportsMic : !!SpeechRecognition) micBtn.disabled = false;
                 sendBtn.disabled = false;
             }
         }
 
+        // ================= LOCAL WHISPER RECORDER =================
         function encodeWav16k(chunks, srcRate) {
             let totalLen = 0;
             for (const c of chunks) totalLen += c.length;
@@ -369,11 +483,8 @@
 
             const buffer = new ArrayBuffer(44 + samples.length * 2);
             const view = new DataView(buffer);
-
             function writeStr(pos, str) {
-                for (let i = 0; i < str.length; i++) {
-                    view.setUint8(pos + i, str.charCodeAt(i));
-                }
+                for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i));
             }
 
             writeStr(0, 'RIFF');
@@ -381,12 +492,12 @@
             writeStr(8, 'WAVE');
             writeStr(12, 'fmt ');
             view.setUint32(16, 16, true);
-            view.setUint16(20, 1, true);               // PCM
-            view.setUint16(22, 1, true);               // Mono
-            view.setUint32(24, targetRate, true);      // 16 kHz
-            view.setUint32(28, targetRate * 2, true);  // Byte rate
-            view.setUint16(32, 2, true);               // Block align
-            view.setUint16(34, 16, true);              // 16-bit
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, targetRate, true);
+            view.setUint32(28, targetRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
             writeStr(36, 'data');
             view.setUint32(40, samples.length * 2, true);
 
@@ -396,43 +507,27 @@
                 view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7fff, true);
                 idx += 2;
             }
-
             return new Blob([buffer], { type: 'audio/wav' });
         }
 
         function cleanupAudioNodes() {
-            if (uiTimer) {
-                clearInterval(uiTimer);
-                uiTimer = null;
-            }
+            if (uiTimer) { clearInterval(uiTimer); uiTimer = null; }
             if (processorNode) {
                 processorNode.onaudioprocess = null;
                 try { processorNode.disconnect(); } catch (e) { }
                 processorNode = null;
             }
-            if (sourceNode) {
-                try { sourceNode.disconnect(); } catch (e) { }
-                sourceNode = null;
-            }
-            if (zeroGainNode) {
-                try { zeroGainNode.disconnect(); } catch (e) { }
-                zeroGainNode = null;
-            }
-            if (audioCtx) {
-                try { audioCtx.close(); } catch (e) { }
-                audioCtx = null;
-            }
-            if (mediaStream) {
-                mediaStream.getTracks().forEach((t) => t.stop());
-                mediaStream = null;
-            }
+            if (sourceNode) { try { sourceNode.disconnect(); } catch (e) { } sourceNode = null; }
+            if (zeroGainNode) { try { zeroGainNode.disconnect(); } catch (e) { } zeroGainNode = null; }
+            if (audioCtx) { try { audioCtx.close(); } catch (e) { } audioCtx = null; }
+            if (mediaStream) { mediaStream.getTracks().forEach((t) => t.stop()); mediaStream = null; }
             meterWrap.style.display = 'none';
             meterFill.style.width = '0%';
             micBtn.classList.remove('listening');
             micBtn.textContent = '🎤 Boliye';
         }
 
-        async function stopRecordingAndSend(discard = false) {
+        async function stopWhisperRecording(discard = false) {
             if (!isRecording) return;
             isRecording = false;
 
@@ -443,7 +538,6 @@
             cleanupAudioNodes();
 
             if (discard) return;
-
             if (chunks.length === 0 || durationMs < 250) {
                 statusEl.textContent = 'Recording too short. Click 🎤 Boliye and speak your question.';
                 return;
@@ -473,7 +567,7 @@
                 const data = await res.json();
                 await renderAgentResponse(data);
             } catch (err) {
-                showError('Could not process voice audio: ' + escapeHtml(err.message) + '. Make sure <code>python server.py</code> is running.');
+                showError('Could not process voice audio: ' + escapeHtml(err.message));
                 statusEl.textContent = 'Error processing audio.';
             } finally {
                 isBusy = false;
@@ -482,7 +576,7 @@
             }
         }
 
-        async function startRecording() {
+        async function startWhisperRecording() {
             clearError();
             replyAudio.pause();
             replyAudio.currentTime = 0;
@@ -529,14 +623,10 @@
                 const input = event.inputBuffer.getChannelData(0);
                 recordedChunks.push(new Float32Array(input));
 
-                // Compute RMS volume for live meter & silence detection
                 let sumSq = 0;
-                for (let i = 0; i < input.length; i++) {
-                    sumSq += input[i] * input[i];
-                }
+                for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
                 const rms = Math.sqrt(sumSq / input.length);
-                const levelPct = Math.min(100, Math.round(rms * 450));
-                meterFill.style.width = levelPct + '%';
+                meterFill.style.width = Math.min(100, Math.round(rms * 450)) + '%';
 
                 const now = performance.now();
                 const elapsed = now - recordStartMs;
@@ -560,9 +650,9 @@
                 }
 
                 if (hasDetectedSpeech && (now - lastSpeechMs >= SILENCE_AUTO_STOP_MS)) {
-                    stopRecordingAndSend(false);
+                    stopWhisperRecording(false);
                 } else if (elapsed >= MAX_RECORD_MS) {
-                    stopRecordingAndSend(false);
+                    stopWhisperRecording(false);
                 }
             };
 
@@ -573,27 +663,222 @@
             uiTimer = setInterval(() => {
                 if (!isRecording) return;
                 const sec = ((performance.now() - recordStartMs) / 1000).toFixed(1);
-                if (hasDetectedSpeech) {
-                    statusEl.textContent = `🎤 Listening (${sec}s)... Keep speaking (auto-sends after 2.8s pause, or click Stop & Send).`;
-                } else {
-                    statusEl.textContent = `🎤 Listening (${sec}s)... Speak now, or click Stop & Send when done.`;
-                }
+                statusEl.textContent = hasDetectedSpeech
+                    ? `🎤 Listening (${sec}s)... Keep speaking (auto-sends after 2.8s pause, or click Stop & Send).`
+                    : `🎤 Listening (${sec}s)... Speak now, or click Stop & Send when done.`;
             }, 250);
         }
 
-        function sendTypedMessage() {
-            if (isRecording) {
-                stopRecordingAndSend(true);
+        // ================= BROWSER SPEECH RECOGNITION (VERCEL CLOUD) =================
+        function clearBrowserTimers() {
+            if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+            if (initialWaitTimer) { clearTimeout(initialWaitTimer); initialWaitTimer = null; }
+            if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+            if (stopFallbackTimer) { clearTimeout(stopFallbackTimer); stopFallbackTimer = null; }
+        }
+
+        function getBrowserTranscript() {
+            return [accFinal, sessFinal, sessInterim].join(' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function commitBrowserSession() {
+            const chunk = [sessFinal, sessInterim].join(' ').replace(/\s+/g, ' ').trim();
+            if (chunk) accFinal = (accFinal ? accFinal + ' ' : '') + chunk;
+            sessFinal = '';
+            sessInterim = '';
+        }
+
+        function resetBrowserUI() {
+            isBrowserListening = false;
+            micBtn.classList.remove('listening');
+            micBtn.textContent = '🎤 Boliye';
+        }
+
+        function abortBrowserRecognition() {
+            wantBrowserListening = false;
+            hasSentBrowserTurn = true;
+            clearBrowserTimers();
+            if (recognition) {
+                const oldRec = recognition;
+                recognition = null;
+                try { oldRec.abort(); } catch (e) { }
             }
+            resetBrowserUI();
+        }
+
+        function finalizeBrowserTurn() {
+            if (hasSentBrowserTurn) return;
+            hasSentBrowserTurn = true;
+            wantBrowserListening = false;
+            clearBrowserTimers();
+            commitBrowserSession();
+            resetBrowserUI();
+
+            const textToSend = accFinal.trim();
+            if (textToSend && !fatalSpeechError) {
+                askAgent(textToSend);
+            } else if (!fatalSpeechError) {
+                statusEl.textContent = 'Stopped. Click 🎤 Boliye and speak.';
+            }
+        }
+
+        function stopBrowserAndSend() {
+            wantBrowserListening = false;
+            clearBrowserTimers();
+            statusEl.textContent = 'Finishing transcription...';
+            if (recognition) {
+                try { recognition.stop(); } catch (e) { finalizeBrowserTurn(); return; }
+                stopFallbackTimer = setTimeout(finalizeBrowserTurn, 700);
+            } else {
+                finalizeBrowserTurn();
+            }
+        }
+
+        function resetBrowserSilenceTimer() {
+            if (silenceTimer) clearTimeout(silenceTimer);
+            silenceTimer = setTimeout(() => {
+                if (wantBrowserListening && getBrowserTranscript()) stopBrowserAndSend();
+            }, 3000);
+        }
+
+        function startBrowserSession() {
+            if (!wantBrowserListening || isBusy) return;
+            sessFinal = '';
+            sessInterim = '';
+
+            const rec = new SpeechRecognition();
+            recognition = rec;
+            rec.lang = langSelect.value === 'en' ? 'en-IN' : 'hi-IN';
+            rec.interimResults = true;
+            rec.continuous = true;
+            rec.maxAlternatives = 1;
+
+            rec.onstart = () => {
+                if (recognition !== rec) return;
+                isBrowserListening = true;
+                micBtn.classList.add('listening');
+                micBtn.textContent = '⏹ Stop & Send';
+                if (!getBrowserTranscript()) {
+                    statusEl.textContent = '🎤 Listening (' + rec.lang + ')... Speak freely, then pause 3s or click Stop & Send.';
+                }
+            };
+
+            rec.onspeechstart = () => {
+                if (recognition !== rec || !wantBrowserListening) return;
+                if (initialWaitTimer) { clearTimeout(initialWaitTimer); initialWaitTimer = null; }
+                if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+                statusEl.textContent = '🎤 Listening... Keep speaking (auto-sends after 3s pause, or click Stop & Send).';
+            };
+
+            rec.onspeechend = () => {
+                if (recognition !== rec || !wantBrowserListening) return;
+                if (getBrowserTranscript()) resetBrowserSilenceTimer();
+            };
+
+            rec.onresult = (event) => {
+                if (recognition !== rec) return;
+                let fin = '';
+                let inter = '';
+                for (let i = 0; i < event.results.length; i++) {
+                    const part = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) fin += part + ' ';
+                    else inter += part;
+                }
+                sessFinal = fin.trim();
+                sessInterim = inter.trim();
+
+                const full = getBrowserTranscript();
+                if (full) {
+                    if (initialWaitTimer) { clearTimeout(initialWaitTimer); initialWaitTimer = null; }
+                    youEl.innerHTML = '<strong>You (Transcribed):</strong> ' + escapeHtml(full);
+                    textInput.value = full;
+                    if (full !== lastHeard) {
+                        lastHeard = full;
+                        if (wantBrowserListening) resetBrowserSilenceTimer();
+                    }
+                }
+            };
+
+            rec.onerror = (event) => {
+                if (recognition !== rec) return;
+                if ((event.error === 'no-speech' && wantBrowserListening) || event.error === 'aborted') return;
+                const hints = {
+                    'not-allowed': 'Microphone permission was denied. Allow mic access in the browser address bar.',
+                    'audio-capture': 'No microphone found. Check your default input device.',
+                    'network': 'Network error in browser speech service. You can still type or tap a sample query.'
+                };
+                fatalSpeechError = true;
+                wantBrowserListening = false;
+                clearBrowserTimers();
+                showError(hints[event.error] || ('Speech recognition error: ' + event.error));
+                statusEl.textContent = 'Error: ' + event.error;
+                resetBrowserUI();
+            };
+
+            rec.onend = () => {
+                if (recognition !== rec) return;
+                recognition = null;
+                if (wantBrowserListening && !fatalSpeechError && !isBusy) {
+                    commitBrowserSession();
+                    restartTimer = setTimeout(() => {
+                        if (wantBrowserListening && !fatalSpeechError && !isBusy) startBrowserSession();
+                    }, 120);
+                    return;
+                }
+                finalizeBrowserTurn();
+            };
+
+            try {
+                rec.start();
+            } catch (err) {
+                fatalSpeechError = true;
+                wantBrowserListening = false;
+                clearBrowserTimers();
+                showError('Could not start speech recognition: ' + escapeHtml(err.message));
+                resetBrowserUI();
+            }
+        }
+
+        function startBrowserListening() {
+            if (!SpeechRecognition) return;
+            replyAudio.pause();
+            replyAudio.currentTime = 0;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            clearError();
+            clearBrowserTimers();
+
+            wantBrowserListening = true;
+            hasSentBrowserTurn = false;
+            fatalSpeechError = false;
+            accFinal = '';
+            sessFinal = '';
+            sessInterim = '';
+            lastHeard = '';
+
+            initialWaitTimer = setTimeout(() => {
+                if (wantBrowserListening && !getBrowserTranscript()) {
+                    abortBrowserRecognition();
+                    statusEl.textContent = 'No speech detected. Click 🎤 Boliye and try again.';
+                }
+            }, 20000);
+
+            startBrowserSession();
+        }
+
+        function sendTypedMessage() {
             askAgent(textInput.value);
         }
 
         function toggleListening() {
-            if (!supportsMic || isBusy) return;
-            if (isRecording) {
-                stopRecordingAndSend(false);
+            if (isBusy) return;
+            if (useWhisperBackend) {
+                if (!supportsMic) return;
+                if (isRecording) stopWhisperRecording(false);
+                else startWhisperRecording();
             } else {
-                startRecording();
+                if (!SpeechRecognition) return;
+                if (isBrowserListening || wantBrowserListening) stopBrowserAndSend();
+                else startBrowserListening();
             }
         }
     </script>

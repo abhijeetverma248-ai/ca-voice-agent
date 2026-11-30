@@ -1,0 +1,18 @@
+[project]
+name = "ca-voice-agent"
+version = "0.1.0"
+description = "24x7 Hindi/Hinglish Voice AI Agent for Indian CA & CS firms"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.9.0",
+    "numpy>=1.26.0",
+    "langgraph>=0.2.0",
+    "langchain-core>=0.3.0",
+    "langchain-ollama>=0.2.0",
+    "piper-tts>=1.2.0",
+]
+
+[tool.vercel]
+entrypoint = "server:app"

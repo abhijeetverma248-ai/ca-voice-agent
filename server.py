@@ -1,7 +1,9 @@
 import base64
 import io
 import os
+import shutil
 import sys
+import urllib.request
 import wave
 from typing import TypedDict
 
@@ -9,10 +11,18 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from langchain_ollama import ChatOllama
 from langgraph.graph import END, StateGraph
-from piper import PiperVoice
 from pydantic import BaseModel
+
+try:
+    from langchain_ollama import ChatOllama
+except Exception:
+    ChatOllama = None
+
+try:
+    from piper import PiperVoice
+except Exception:
+    PiperVoice = None
 
 try:
     from faster_whisper import WhisperModel
@@ -23,6 +33,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+IS_VERCEL = bool(os.environ.get("VERCEL"))
 
 # --- 1. Devanagari Hindi Templates (Guardrail - LLM cannot invent tax law) ---
 TEMPLATES = {
@@ -53,8 +64,14 @@ TEMPLATES = {
     },
 }
 
-# --- 2. Brain: LangGraph + Ollama ---
-llm = ChatOllama(model="qwen2.5:7b", base_url="http://localhost:11434", temperature=0)
+# --- 2. Brain: LangGraph + Optional Ollama (Instant Keyword Router on Vercel) ---
+OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "" if IS_VERCEL else "http://localhost:11434").strip()
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:7b").strip()
+llm = (
+    ChatOllama(model=OLLAMA_MODEL, base_url=OLLAMA_BASE_URL, temperature=0)
+    if (ChatOllama is not None and OLLAMA_BASE_URL)
+    else None
+)
 
 
 class CallState(TypedDict):
@@ -67,20 +84,20 @@ class CallState(TypedDict):
 def _keyword_intent(text: str) -> str:
     msg = text.lower()
     gst_kw = [
-        "gst", "gstr", "notice", "mismatch", "3b",
+        "gst", "gstr", "notice", "mismatch", "3b", "sales",
         "जीएसटी", "जी एस टी", "जीएसटीआर", "नोटिस", "मिसमैच", "अंतर", "बिक्री", "थ्री बी", "3बी",
     ]
     itr_kw = [
-        "itr", "defective", "income tax", "income", "return", "form 16",
-        "आईटीआर", "आई टी आर", "डिफेक्टिव", "इनकम टैक्स", "रिटर्न", "फॉर्म 16", "फॉर्म सोलह",
+        "itr", "defective", "income tax", "income", "return", "form 16", "form16", "tax return",
+        "आईटीआर", "आई टी आर", "डिफेक्टिव", "इनकम टैक्स", "रिटर्न", "फॉर्म 16", "फॉर्म सोलह", "गलत", "अधूरी",
     ]
     human_kw = [
-        "ca sir", "ca se", "human", "baat", "call", "agent", "phone",
+        "ca sir", "ca se", "human", "baat", "call", "agent", "phone", "talk to", "speak to", "callback",
         "सीए", "सी ए", "सर से", "बात", "कॉल", "फोन", "अकाउंटेंट",
     ]
     filing_kw = [
-        "filing", "status", "pending", "pan", "document",
-        "फाइलिंग", "स्टेटस", "पेंडिंग", "हुई क्या", "हुआ क्या", "दस्तावेज", "पैन",
+        "filing", "status", "pending", "pan", "document", "docs", "hui kya", "hua kya", "check", "filed",
+        "फाइलिंग", "स्टेटस", "पेंडिंग", "हुई क्या", "हुआ क्या", "दस्तावेज", "दस्तावेज़", "पैन", "चेक",
     ]
     if any(k in msg for k in gst_kw):
         return "GST_NOTICE"
@@ -94,6 +111,9 @@ def _keyword_intent(text: str) -> str:
 
 
 def classify_intent(state: CallState):
+    if llm is None:
+        return {"intent": _keyword_intent(state["user_message"])}
+
     prompt = f"""Classify this Indian CA-firm client message into ONLY ONE label: GST_NOTICE, ITR_DEFECTIVE, FILING_STATUS, HUMAN_REQUEST, UNCLEAR
 The message may be in Hindi (Devanagari), Hinglish, or English, and may contain minor speech-to-text errors.
 Message: {state['user_message']}
@@ -145,22 +165,20 @@ graph.add_edge("ticket", END)
 graph.set_entry_point("classify")
 agent_app = graph.compile()
 
-# --- 3. Ears: Faster-Whisper (Local Hindi/Hinglish STT with CA-domain prompt) ---
+# --- 3. Ears: Faster-Whisper (Local Hindi/Hinglish STT; disabled on Vercel serverless) ---
 WHISPER_PROMPT = (
     "नमस्ते, मुझे जीएसटी नोटिस आया है, जीएसटीआर-1 और जीएसटीआर-3बी में मिसमैच है। "
     "मेरा आईटीआर डिफेक्टिव हो गया है, इनकम टैक्स रिटर्न फाइलिंग हुई क्या, स्टेटस बताइए। "
     "पैन नंबर, फॉर्म 16, बैंक स्टेटमेंट। मुझे सीए सर से बात करनी है, कॉल कीजिए।"
 )
 whisper_model = None
-if WhisperModel is not None:
+if not IS_VERCEL and WhisperModel is not None:
     try:
         print("Loading Whisper (small) for Hindi/Hinglish STT...", flush=True)
         whisper_model = WhisperModel("small", device="cpu", compute_type="int8")
         print("[OK] Whisper loaded (small, cpu, int8)", flush=True)
     except Exception as e:
         print(f"[WARN] Failed to load Whisper: {e}", flush=True)
-else:
-    print("[WARN] faster-whisper not installed in this Python environment", flush=True)
 
 
 def _decode_wav_to_16k_float32(wav_bytes: bytes) -> np.ndarray:
@@ -186,10 +204,8 @@ def _decode_wav_to_16k_float32(wav_bytes: bytes) -> np.ndarray:
     if audio.size == 0:
         return audio
 
-    # Remove DC offset
     audio = audio - float(np.mean(audio))
 
-    # Resample to 16 kHz if needed
     target_sr = 16000
     if framerate != target_sr and audio.size > 0:
         n_out = int(round(len(audio) * target_sr / framerate))
@@ -202,10 +218,10 @@ def _decode_wav_to_16k_float32(wav_bytes: bytes) -> np.ndarray:
 
 def transcribe_wav_bytes(wav_bytes: bytes, language: str = "hi") -> str:
     if whisper_model is None:
-        raise RuntimeError("Whisper model is not loaded on the server.")
+        raise RuntimeError("Whisper model is not loaded on this server.")
 
     audio = _decode_wav_to_16k_float32(wav_bytes)
-    if audio.size < 1600:  # < 0.1s
+    if audio.size < 1600:
         return ""
 
     peak = float(np.abs(audio).max())
@@ -215,23 +231,22 @@ def transcribe_wav_bytes(wav_bytes: bytes, language: str = "hi") -> str:
     if peak < 0.0005:
         return ""
 
-    # Normalize quiet hands-free laptop mics using 99.5th percentile
     ref = float(np.percentile(np.abs(audio), 99.5))
     ref = ref if ref > 1e-5 else peak
     if ref < 0.6:
         gain = min(0.7 / ref, 80.0)
         audio = np.clip(audio * gain, -1.0, 1.0).astype(np.float32)
 
-    # Save last input for easy inspection/debugging
-    try:
-        pcm16 = (np.clip(audio, -1.0, 1.0) * 32767.0).astype(np.int16)
-        with wave.open(os.path.join(BASE_DIR, "input.wav"), "wb") as wf:
-            wf.setnchannels(1)
-            wf.setsampwidth(2)
-            wf.setframerate(16000)
-            wf.writeframes(pcm16.tobytes())
-    except Exception:
-        pass
+    if not IS_VERCEL:
+        try:
+            pcm16 = (np.clip(audio, -1.0, 1.0) * 32767.0).astype(np.int16)
+            with wave.open(os.path.join(BASE_DIR, "input.wav"), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(16000)
+                wf.writeframes(pcm16.tobytes())
+        except Exception:
+            pass
 
     lang_code = "en" if language.lower().startswith("en") else "hi"
     prompt = WHISPER_PROMPT if lang_code == "hi" else (
@@ -249,7 +264,6 @@ def transcribe_wav_bytes(wav_bytes: bytes, language: str = "hi") -> str:
     )
     text = " ".join(s.text for s in segments).strip()
 
-    # Fallback once without VAD if VAD trimmed quiet hands-free speech
     if not text and peak >= 0.002:
         segments, _ = whisper_model.transcribe(
             audio,
@@ -265,21 +279,68 @@ def transcribe_wav_bytes(wav_bytes: bytes, language: str = "hi") -> str:
     return text
 
 
-# --- 4. Mouth: Piper Hindi Voice ---
-VOICE_PATH = os.path.join(BASE_DIR, "voices", "hi_IN-pratham-medium.onnx")
-piper_voice = PiperVoice.load(VOICE_PATH) if os.path.exists(VOICE_PATH) else None
-if piper_voice:
-    print(f"[OK] Piper loaded: {VOICE_PATH}", flush=True)
-else:
-    print(f"[WARN] Piper voice not found at {VOICE_PATH}", flush=True)
+# --- 4. Mouth: Piper Hindi Voice (Local file or lazy-cached in /tmp on Vercel) ---
+PIPER_MODEL_NAME = "hi_IN-pratham-medium.onnx"
+PIPER_HF_BASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium"
+LOCAL_VOICE_PATH = os.path.join(BASE_DIR, "voices", PIPER_MODEL_NAME)
+LOCAL_CONFIG_PATH = LOCAL_VOICE_PATH + ".json"
+
+piper_voice = None
+_piper_load_attempted = False
+
+
+def get_piper_voice():
+    global piper_voice, _piper_load_attempted
+    if piper_voice is not None or _piper_load_attempted:
+        return piper_voice
+    _piper_load_attempted = True
+
+    if PiperVoice is None:
+        print("[WARN] piper-tts is not installed", flush=True)
+        return None
+
+    try:
+        if os.path.exists(LOCAL_VOICE_PATH):
+            piper_voice = PiperVoice.load(LOCAL_VOICE_PATH)
+            print(f"[OK] Piper loaded: {LOCAL_VOICE_PATH}", flush=True)
+            return piper_voice
+
+        # Serverless cold-start fallback: cache model in /tmp/voices
+        tmp_dir = "/tmp/voices"
+        os.makedirs(tmp_dir, exist_ok=True)
+        tmp_model = os.path.join(tmp_dir, PIPER_MODEL_NAME)
+        tmp_cfg = tmp_model + ".json"
+
+        if not os.path.exists(tmp_cfg):
+            if os.path.exists(LOCAL_CONFIG_PATH):
+                shutil.copyfile(LOCAL_CONFIG_PATH, tmp_cfg)
+            else:
+                urllib.request.urlretrieve(f"{PIPER_HF_BASE}/{PIPER_MODEL_NAME}.json", tmp_cfg)
+
+        if not os.path.exists(tmp_model):
+            print("[INFO] Downloading Piper Hindi voice model to /tmp/voices ...", flush=True)
+            urllib.request.urlretrieve(f"{PIPER_HF_BASE}/{PIPER_MODEL_NAME}", tmp_model)
+
+        piper_voice = PiperVoice.load(tmp_model)
+        print(f"[OK] Piper loaded from cache: {tmp_model}", flush=True)
+        return piper_voice
+    except Exception as e:
+        print(f"[WARN] Piper voice unavailable: {e}", flush=True)
+        return None
+
+
+# Eagerly load Piper when running locally
+if not IS_VERCEL:
+    get_piper_voice()
 
 
 def synthesize_wav_base64(text: str) -> str | None:
-    if piper_voice is None:
+    voice = get_piper_voice()
+    if voice is None:
         return None
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wav_file:
-        piper_voice.synthesize_wav(text, wav_file)
+        voice.synthesize_wav(text, wav_file)
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
@@ -303,11 +364,22 @@ def serve_index():
     return FileResponse(os.path.join(BASE_DIR, "index.html"), media_type="text/html; charset=utf-8")
 
 
+@app.get("/pitch")
+@app.get("/pitch_deck.html")
+def serve_pitch_deck():
+    pitch_path = os.path.join(BASE_DIR, "pitch_deck.html")
+    if not os.path.exists(pitch_path):
+        raise HTTPException(status_code=404, detail="Pitch deck not found")
+    return FileResponse(pitch_path, media_type="text/html; charset=utf-8")
+
+
 @app.get("/api/health")
 def health():
     return {
         "whisper_ready": whisper_model is not None,
-        "piper_ready": piper_voice is not None,
+        "piper_ready": piper_voice is not None or PiperVoice is not None,
+        "ollama_configured": llm is not None,
+        "runtime": "vercel" if IS_VERCEL else "local",
     }
 
 
@@ -332,6 +404,12 @@ def chat(req: ChatRequest):
 
 @app.post("/api/voice")
 async def voice_chat(request: Request, language: str = "hi"):
+    if whisper_model is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Server-side Whisper STT is only active in local mode; use browser speech or /api/chat.",
+        )
+
     wav_bytes = await request.body()
     if not wav_bytes:
         raise HTTPException(status_code=400, detail="Empty audio payload")

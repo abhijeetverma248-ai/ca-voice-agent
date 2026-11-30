@@ -1,4 +1,8 @@
-langgraph
-langchain-ollama
-langchain-core
-piper-tts
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.9.0
+numpy>=1.26.0
+langgraph>=0.2.0
+langchain-core>=0.3.0
+langchain-ollama>=0.2.0
+piper-tts>=1.2.0
