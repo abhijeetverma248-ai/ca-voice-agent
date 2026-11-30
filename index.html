@@ -28,6 +28,13 @@
             margin: 0;
         }
 
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         .mode-pill {
             font-size: 12px;
             font-weight: 600;
@@ -36,6 +43,21 @@
             background: #ecfdf5;
             color: #065f46;
             border: 1px solid #a7f3d0;
+        }
+
+        .download-btn {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #1f2937;
+            color: #fff;
+            text-decoration: none;
+            border: 1px solid #111827;
+        }
+
+        .download-btn:hover {
+            background: #111827;
         }
 
         .subtitle {
@@ -191,7 +213,10 @@
 <body>
     <div class="header-row">
         <h2>CA Firm Voice Agent</h2>
-        <span id="modePill" class="mode-pill">Connecting...</span>
+        <div class="header-actions">
+            <span id="modePill" class="mode-pill">Connecting...</span>
+            <a class="download-btn" href="/download/ca-voice-agent-skill.zip" download="ca-voice-agent-skill.zip">⬇ Download Skill (.zip)</a>
+        </div>
     </div>
     <p class="subtitle">Speak in Hindi or Hinglish (or tap a sample query below) — zero tax-law hallucination, native Hindi voice reply.</p>
 

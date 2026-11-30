@@ -373,6 +373,19 @@ def serve_pitch_deck():
     return FileResponse(pitch_path, media_type="text/html; charset=utf-8")
 
 
+@app.get("/download/ca-voice-agent-skill.zip")
+@app.get("/skill.zip")
+def download_skill_zip():
+    zip_path = os.path.join(BASE_DIR, "ca-voice-agent-skill.zip")
+    if not os.path.exists(zip_path):
+        raise HTTPException(status_code=404, detail="Skill zip not found")
+    return FileResponse(
+        zip_path,
+        media_type="application/zip",
+        filename="ca-voice-agent-skill.zip",
+    )
+
+
 @app.get("/api/health")
 def health():
     return {

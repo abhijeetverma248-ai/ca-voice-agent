@@ -1,0 +1,47 @@
+{
+  "GST_NOTICE": {
+    "plain_hindi": "जीएसटी में आपके जीएसटीआर-1 और जीएसटीआर-3बी में अंतर आया है। इसका मतलब है कि आपकी बिक्री के आंकड़े मेल नहीं खा रहे हैं।",
+    "plain_hinglish": "GST me aapke GSTR-1 aur GSTR-3B me antar aaya hai. Iska matlab sales ke figures match nahi ho rahe.",
+    "plain_english": "There is a mismatch between your GSTR-1 and GSTR-3B sales figures.",
+    "docs_needed": [
+      "नोटिस की पीडीएफ",
+      "उस महीने का जीएसटीआर-1",
+      "उस महीने का जीएसटीआर-3बी"
+    ],
+    "next_step": "कृपया नोटिस की तारीख नोट करें और सीए सर को भेज दें।"
+  },
+  "ITR_DEFECTIVE": {
+    "plain_hindi": "आपके आईटीआर में कुछ जानकारी अधूरी या गलत है, इसलिए इसे डिफेक्टिव बताया गया है। इसे सुधारकर दोबारा फाइल करना होगा।",
+    "plain_hinglish": "ITR me kuch jaankari adhuri ya galat hai, isliye defective bola gaya hai. Use sudhar kar dobara file karna hota hai.",
+    "plain_english": "Your ITR is marked defective because some information is missing or incorrect. It needs to be corrected and re-filed.",
+    "docs_needed": [
+      "आईटीआर एक्नॉलेजमेंट",
+      "फॉर्म 16",
+      "बैंक स्टेटमेंट"
+    ],
+    "next_step": "कृपया सीए सर को आईटीआर एक्नॉलेजमेंट भेज दें।"
+  },
+  "FILING_STATUS": {
+    "plain_hindi": "मैं आपकी फाइलिंग का स्टेटस चेक करके बताता हूँ। अगर कोई दस्तावेज़ बाकी है, तो मैं उसकी सूची भेज दूँगा।",
+    "plain_hinglish": "Main aapki filing ka status check karke batata hoon. Agar koi document pending hai to main list bhej dunga.",
+    "plain_english": "I will check your filing status and share a list of any pending documents.",
+    "docs_needed": [
+      "पैन नंबर के आखिरी 4 अंक"
+    ],
+    "next_step": "कृपया बाकी दस्तावेज़ व्हाट्सऐप पर भेज दें।"
+  },
+  "HUMAN_REQUEST": {
+    "plain_hindi": "बिल्कुल, मैं आपका संदेश सीए सर को भेज रहा हूँ। वे आपको दो घंटे में कॉल करेंगे।",
+    "plain_hinglish": "Bilkul, main aapka message CA sir ko bhej raha hoon. Woh aapko 2 ghante me call karenge.",
+    "plain_english": "Certainly, I am forwarding your message to the CA. They will call you back within two hours.",
+    "docs_needed": [],
+    "next_step": ""
+  },
+  "UNCLEAR": {
+    "plain_hindi": "माफ़ कीजिए, मैं आपकी बात ठीक से समझ नहीं पाया। कृपया दोबारा बताइए — क्या आपको जीएसटी नोटिस, आईटीआर डिफेक्टिव, फाइलिंग स्टेटस, या सीए सर से बात करने में मदद चाहिए?",
+    "plain_hinglish": "Maaf kijiye, main aapki baat theek se samajh nahi paaya. Kripya dobara bataiye — kya yeh GST notice, ITR defective, filing status, ya CA sir se baat karne ke baare me hai?",
+    "plain_english": "Sorry, I could not understand your request clearly. Please let me know if this is about a GST notice, defective ITR, filing status, or speaking with the CA.",
+    "docs_needed": [],
+    "next_step": ""
+  }
+}
